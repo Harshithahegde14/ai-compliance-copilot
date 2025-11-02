@@ -1,0 +1,57 @@
+{
+  "family": "ai-compliance-copilot",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "2048",
+  "memory": "4096",
+  "executionRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskExecutionRole",
+  "taskRoleArn": "arn:aws:iam::ACCOUNT_ID:role/ecsTaskRole",
+  "containerDefinitions": [
+    {
+      "name": "streamlit-app",
+      "image": "ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/ai-compliance-copilot:latest",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8501,
+          "protocol": "tcp",
+          "hostPort": 8501
+        }
+      ],
+      "environment": [
+        {
+          "name": "ENABLE_LLM",
+          "value": "true"
+        },
+        {
+          "name": "LLM_MODEL",
+          "value": "llama3.1"
+        },
+        {
+          "name": "DB_PATH",
+          "value": "/app/db"
+        }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/ai-compliance-copilot",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs",
+          "awslogs-create-group": "true"
+        }
+      },
+      "healthCheck": {
+        "command": [
+          "CMD-SHELL",
+          "curl -f http://localhost:8501/_stcore/health || exit 1"
+        ],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 60
+      }
+    }
+  ]
+}
+
